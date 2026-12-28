@@ -1,25 +1,23 @@
 # coredump
 
-A place for hands-on programming experiments, implementations, and learning notes.
+Experiments with C++ and Go: building libraries, implementing algorithms, and
+learning how things work.
 
-## C++ from scratch
+Code is grouped by language. Add directories as experiments need them.
 
-[`cpp-from-scratch/`](cpp-from-scratch/) explores how parts of the C++ standard
-library work by building small versions of them. It starts with pairs and will
-grow into containers, smart pointers, and algorithms.
+- `cpp/include/mini/` — reusable C++ headers.
+- `cpp/tests/` — checks for the C++ code.
+- Future Go experiments belong under `go/`, with a module added when needed.
 
-This work now lives in coredump; the standalone cpp-from-scratch repository is
-no longer the active home. Its original Git history is preserved here.
-
-### Build and test
+## C++
 
 Requires CMake 3.20 or newer and a C++20 compiler.
 
 ```sh
-cmake -S cpp-from-scratch -B build/cpp-from-scratch
-cmake --build build/cpp-from-scratch
-ctest --test-dir build/cpp-from-scratch --output-on-failure
+cmake -S cpp -B build/cpp
+cmake --build build/cpp
+ctest --test-dir build/cpp --output-on-failure
 ```
 
-The current Pair implementation is a learning skeleton. Its test checks that it
-compiles; behavior tests will be added as it is implemented.
+`mini::Pair` is currently an unimplemented exercise. Its smoke test checks only
+that the header compiles; add behavior tests as the implementation grows.
