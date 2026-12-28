@@ -1,6 +1,6 @@
 #pragma once
 
-namespace mini {
+namespace coredump {
 
 template <typename T, typename U>
 struct Pair {
@@ -10,4 +10,4 @@ struct Pair {
     // TODO: Explore copy/move operations and equality once the basics work.
 };
 
-} // namespace mini
+} // namespace coredump
