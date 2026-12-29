@@ -1,38 +1,43 @@
 #include <list>
 #include <unordered_map>
+#include <optional>
+#include <stdexcept>
+#include <cstddef>
 #include <cassert>
 #include <iostream>
 
 template<typename Key, typename Value>
-struct CustomPair {
-    Key key;
-    Value value;
-
-    CustomPair(const Key& k, const Value& v): key(k), value(v) {};
-};
-
 class LRUCache {
 private:
-    using Entry = CustomPair<int, int>;
-    using ListIt = std::list<Entry>::iterator;
+    struct Entry {
+        Key key;
+        Value value;
+    };
+    
+    using List = std::list<Entry>;
+    using ListIt = typename List::iterator;
 
     size_t capacity;
-    std::list<Entry> items;
-    std::unordered_map<int, ListIt> cache;
+    List items;
+    std::unordered_map<Key, ListIt> cache;
 
 public:
-    explicit LRUCache(int cap): capacity(cap) {}
+    explicit LRUCache(int cap): capacity(cap) {
+        if(cap == 0){
+            throw std::invalid_argument("Capacity must be positive");
+        }
+    }
     
-    int get(int key) {
+    std::optional<Value> get(const Key& key){
         auto it = cache.find(key);
         if(it == cache.end()) {
-            return -1;
+            return std::nullopt;
         }
         items.splice(items.begin(), items, it->second);
         return it->second->value;
     }
 
-    void put(int key, int value) {
+    void put(const Key& key, const Value& value) {
         auto it = cache.find(key);
         if(it != cache.end()){
             it->second->value = value;
@@ -41,26 +46,46 @@ public:
         }
 
         if(items.size() == capacity){
-            int lru_key = items.back().key;
+            Key lru_key = items.back().key;
             items.pop_back();
             cache.erase(lru_key);
         }
 
-        items.emplace_front(key, value);
+        items.emplace_front(Entry{key, value});
         cache[key] = items.begin();
     }
 };
 
 int main() {
-    int n = 3;
-    LRUCache lru(n);
-    lru.put(1, 1);
-    lru.put(2, 1);
-    lru.put(3, 1);
-    assert(lru.get(1) == 1);
-    lru.put(4, 1);
-    assert(lru.get(2) == -1);
+    LRUCache<int, int> cache(3);
 
-    std::cout << "All assertions passed!" << std::endl;
-    return 0;
+    cache.put(1, 1);
+    cache.put(2, 1);
+    cache.put(3, 1);
+
+    assert(cache.get(1) == 1);
+
+    cache.put(4, 1);
+
+    assert(!cache.get(2).has_value());
+
+    LRUCache<std::string, int> scores(2);
+
+    scores.put("Alice", 100);
+    scores.put("Bob", 200);
+
+    assert(scores.get("Alice") == 100);
+
+    scores.put("Charlie", 300);
+
+    assert(!scores.get("Bob").has_value());
+
+    LRUCache<int, std::string> names(2);
+
+    names.put(1, "Alice");
+    names.put(2, "Bob");
+
+    assert(names.get(1) == "Alice");
+
+    std::cout << "All assertions passed!\n";
 }
