@@ -2,12 +2,21 @@
 
 namespace coredump {
 
-template <typename T, typename U>
+template <typename First, typename Second>
 struct Pair {
-    // TODO: Add first_type and second_type aliases.
-    // TODO: Add first and second data members.
-    // TODO: Add value-initializing default and two-value constructors.
-    // TODO: Explore copy/move operations and equality once the basics work.
+    First first{};
+    Second second{};
+
+    Pair() = default; 
+
+    Pair(const First& f, const Second& s): first(f), second(s) {}
+    
+    Pair(const Pair&) = default;
+
+    Pair(Pair&&) = default;
+
+    Pair& operator=(const Pair&) = default;
+    Pair& operator=(Pair&&) = default;
 };
 
-} // namespace coredump
+} 
